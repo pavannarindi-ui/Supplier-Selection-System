@@ -25,19 +25,15 @@ export default function Home() {
             Evaluate, compare, and select the best suppliers using data analytics and weighted scoring
           </p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
-            <Link href="/login">
-              <a data-testid="link-login">
-                <Button size="lg" variant="outline" className="bg-background/60 backdrop-blur-sm">
-                  Login
-                </Button>
-              </a>
+            <Link href="/login" data-testid="link-login">
+              <Button size="lg" variant="outline" className="bg-background/60 backdrop-blur-sm">
+                Login
+              </Button>
             </Link>
-            <Link href="/register">
-              <a data-testid="link-register">
-                <Button size="lg">
-                  Get Started
-                </Button>
-              </a>
+            <Link href="/register" data-testid="link-register">
+              <Button size="lg">
+                Get Started
+              </Button>
             </Link>
           </div>
         </div>
