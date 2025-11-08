@@ -9,11 +9,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Upload, FileText, X } from "lucide-react";
+import Papa from "papaparse";
 
 interface CSVUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onUpload?: (file: File) => void;
+  onUpload?: (suppliers: any[]) => void;
 }
 
 export default function CSVUploadDialog({
@@ -41,11 +42,32 @@ export default function CSVUploadDialog({
   };
 
   const handleUpload = () => {
-    if (file) {
-      onUpload?.(file);
-      setFile(null);
-      onOpenChange(false);
-    }
+    if (!file) return;
+
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (results) => {
+        try {
+          const suppliers = results.data.map((row: any) => ({
+            name: row.Name || row.name,
+            cost: Number(row.Cost || row.cost),
+            quality: Number(row.Quality || row.quality),
+            delivery: Number(row.Delivery || row.delivery),
+            reliability: Number(row.Reliability || row.reliability),
+          }));
+
+          onUpload?.(suppliers);
+          setFile(null);
+          onOpenChange(false);
+        } catch (error) {
+          console.error("Error parsing CSV:", error);
+        }
+      },
+      error: (error) => {
+        console.error("CSV parsing error:", error);
+      },
+    });
   };
 
   return (

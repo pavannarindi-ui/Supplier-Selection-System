@@ -134,6 +134,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/suppliers/bulk", requireAuth, async (req, res) => {
+    try {
+      const { suppliers } = req.body;
+      
+      if (!Array.isArray(suppliers)) {
+        return res.status(400).json({ error: "Suppliers must be an array" });
+      }
+
+      const createdSuppliers = [];
+      for (const supplierData of suppliers) {
+        const validatedData = insertSupplierSchema.parse(supplierData);
+        const supplier = await storage.createSupplier(req.session.userId!, validatedData);
+        createdSuppliers.push(supplier);
+      }
+
+      res.json(createdSuppliers);
+    } catch (error) {
+      console.error("Bulk create suppliers error:", error);
+      res.status(400).json({ error: "Invalid supplier data" });
+    }
+  });
+
   app.delete("/api/suppliers/:id", requireAuth, async (req, res) => {
     try {
       const { id } = req.params;

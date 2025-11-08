@@ -61,6 +61,26 @@ export default function Dashboard() {
     },
   });
 
+  const bulkCreateMutation = useMutation({
+    mutationFn: async (suppliers: any[]) => {
+      return apiRequest("POST", "/api/suppliers/bulk", { suppliers });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] });
+      toast({
+        title: "Success",
+        description: "Suppliers imported successfully",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to import suppliers",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleLogout = async () => {
     await logout();
     setLocation("/");
@@ -74,12 +94,8 @@ export default function Dashboard() {
     deleteMutation.mutate(id);
   };
 
-  const handleCSVUpload = (file: File) => {
-    console.log('CSV uploaded:', file.name);
-    toast({
-      title: "Info",
-      description: "CSV upload will be implemented in the next phase",
-    });
+  const handleCSVUpload = (suppliers: any[]) => {
+    bulkCreateMutation.mutate(suppliers);
   };
 
   if (isLoading) {
