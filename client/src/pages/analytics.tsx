@@ -1,21 +1,29 @@
-import { useState, useMemo } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Navbar from "@/components/navbar";
 import AnalyticsChart from "@/components/analytics-chart";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+import type { Supplier } from "@shared/schema";
 
 export default function Analytics() {
-  const [suppliers] = useState([
-    { id: '1', name: 'Acme Corp', cost: 5000, quality: 8, delivery: 5, reliability: 9 },
-    { id: '2', name: 'Global Industries', cost: 4500, quality: 7, delivery: 7, reliability: 8 },
-    { id: '3', name: 'Tech Solutions Ltd', cost: 6000, quality: 9, delivery: 4, reliability: 9 },
-    { id: '4', name: 'Premium Suppliers', cost: 7000, quality: 10, delivery: 3, reliability: 10 },
-    { id: '5', name: 'Budget Materials Co', cost: 3000, quality: 6, delivery: 10, reliability: 7 },
-  ]);
+  const [, setLocation] = useLocation();
+  const { logout } = useAuth();
+  const { toast } = useToast();
+
+  const { data: suppliers = [], isLoading } = useQuery<Supplier[]>({
+    queryKey: ["/api/suppliers"],
+  });
 
   const rankedSuppliers = useMemo(() => {
+    if (suppliers.length === 0) return [];
+
     const normalizeValue = (value: number, min: number, max: number) => {
+      if (max === min) return 1;
       return (value - min) / (max - min);
     };
 
@@ -24,20 +32,11 @@ export default function Analytics() {
     const deliveries = suppliers.map(s => s.delivery);
     const reliabilities = suppliers.map(s => s.reliability);
 
-    const minCost = Math.min(...costs);
-    const maxCost = Math.max(...costs);
-    const minQuality = Math.min(...qualities);
-    const maxQuality = Math.max(...qualities);
-    const minDelivery = Math.min(...deliveries);
-    const maxDelivery = Math.max(...deliveries);
-    const minReliability = Math.min(...reliabilities);
-    const maxReliability = Math.max(...reliabilities);
-
     const scored = suppliers.map(supplier => {
-      const normalizedQuality = normalizeValue(supplier.quality, minQuality, maxQuality);
-      const normalizedReliability = normalizeValue(supplier.reliability, minReliability, maxReliability);
-      const normalizedDelivery = 1 - normalizeValue(supplier.delivery, minDelivery, maxDelivery);
-      const normalizedCost = 1 - normalizeValue(supplier.cost, minCost, maxCost);
+      const normalizedQuality = normalizeValue(supplier.quality, Math.min(...qualities), Math.max(...qualities));
+      const normalizedReliability = normalizeValue(supplier.reliability, Math.min(...reliabilities), Math.max(...reliabilities));
+      const normalizedDelivery = 1 - normalizeValue(supplier.delivery, Math.min(...deliveries), Math.max(...deliveries));
+      const normalizedCost = 1 - normalizeValue(supplier.cost, Math.min(...costs), Math.max(...costs));
 
       const score = (
         0.3 * normalizedQuality +
@@ -46,22 +45,67 @@ export default function Analytics() {
         0.2 * normalizedCost
       );
 
-      return {
-        ...supplier,
-        score,
-      };
+      return { ...supplier, score };
     });
 
     return scored.sort((a, b) => b.score - a.score);
   }, [suppliers]);
 
-  const handleExport = () => {
-    console.log('Exporting ranked suppliers:', rankedSuppliers);
+  const handleLogout = async () => {
+    await logout();
+    setLocation("/");
   };
+
+  const handleExport = () => {
+    const csvContent = [
+      "Rank,Supplier Name,Score,Cost,Quality,Delivery,Reliability",
+      ...rankedSuppliers.map((s, i) => 
+        `${i + 1},${s.name},${(s.score * 100).toFixed(1)}%,${s.cost},${s.quality},${s.delivery},${s.reliability}`
+      )
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `supplier-rankings-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Success",
+      description: "Rankings exported successfully",
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar isAuthenticated={true} onLogout={handleLogout} />
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="text-center text-muted-foreground">Loading analytics...</div>
+        </main>
+      </div>
+    );
+  }
+
+  if (suppliers.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar isAuthenticated={true} onLogout={handleLogout} />
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">No suppliers to analyze yet.</p>
+            <Button onClick={() => setLocation("/dashboard")}>Go to Dashboard</Button>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAuthenticated={true} onLogout={() => console.log('Logout')} />
+      <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

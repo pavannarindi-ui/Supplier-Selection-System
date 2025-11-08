@@ -1,9 +1,14 @@
 import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Navbar from "@/components/navbar";
 import TopSuppliersCard from "@/components/top-suppliers-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Download, Calendar } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
+import type { Supplier } from "@shared/schema";
 import {
   Table,
   TableBody,
@@ -14,16 +19,19 @@ import {
 } from "@/components/ui/table";
 
 export default function Report() {
-  const suppliers = [
-    { id: '1', name: 'Acme Corp', cost: 5000, quality: 8, delivery: 5, reliability: 9 },
-    { id: '2', name: 'Global Industries', cost: 4500, quality: 7, delivery: 7, reliability: 8 },
-    { id: '3', name: 'Tech Solutions Ltd', cost: 6000, quality: 9, delivery: 4, reliability: 9 },
-    { id: '4', name: 'Premium Suppliers', cost: 7000, quality: 10, delivery: 3, reliability: 10 },
-    { id: '5', name: 'Budget Materials Co', cost: 3000, quality: 6, delivery: 10, reliability: 7 },
-  ];
+  const [, setLocation] = useLocation();
+  const { logout } = useAuth();
+  const { toast } = useToast();
+
+  const { data: suppliers = [], isLoading } = useQuery<Supplier[]>({
+    queryKey: ["/api/suppliers"],
+  });
 
   const rankedSuppliers = useMemo(() => {
+    if (suppliers.length === 0) return [];
+
     const normalizeValue = (value: number, min: number, max: number) => {
+      if (max === min) return 1;
       return (value - min) / (max - min);
     };
 
@@ -49,15 +57,48 @@ export default function Report() {
     });
 
     return scored.sort((a, b) => b.score - a.score);
-  }, []);
+  }, [suppliers]);
+
+  const handleLogout = async () => {
+    await logout();
+    setLocation("/");
+  };
 
   const handleDownloadPDF = () => {
-    console.log('Downloading PDF report');
+    toast({
+      title: "Info",
+      description: "PDF export will be available in the next phase",
+    });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar isAuthenticated={true} onLogout={handleLogout} />
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="text-center text-muted-foreground">Loading report...</div>
+        </main>
+      </div>
+    );
+  }
+
+  if (suppliers.length === 0) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar isAuthenticated={true} onLogout={handleLogout} />
+        <main className="max-w-7xl mx-auto px-6 py-8">
+          <div className="text-center py-12">
+            <p className="text-muted-foreground mb-4">No suppliers to generate a report for yet.</p>
+            <Button onClick={() => setLocation("/dashboard")}>Go to Dashboard</Button>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAuthenticated={true} onLogout={() => console.log('Logout')} />
+      <Navbar isAuthenticated={true} onLogout={handleLogout} />
       
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="mb-8">

@@ -1,17 +1,40 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { User, Lock } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Login() {
+  const [, setLocation] = useLocation();
+  const { login } = useAuth();
+  const { toast } = useToast();
   const [formData, setFormData] = useState({ username: "", password: "" });
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Login submitted:", formData);
+    setIsLoading(true);
+    
+    try {
+      await login(formData.username, formData.password);
+      toast({
+        title: "Success",
+        description: "Logged in successfully",
+      });
+      setLocation("/dashboard");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Invalid credentials",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -37,6 +60,7 @@ export default function Login() {
                   onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                   className="pl-9"
                   required
+                  disabled={isLoading}
                   data-testid="input-username"
                 />
               </div>
@@ -53,12 +77,13 @@ export default function Login() {
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   className="pl-9"
                   required
+                  disabled={isLoading}
                   data-testid="input-password"
                 />
               </div>
             </div>
-            <Button type="submit" className="w-full" data-testid="button-login">
-              Login
+            <Button type="submit" className="w-full" disabled={isLoading} data-testid="button-login">
+              {isLoading ? "Logging in..." : "Login"}
             </Button>
           </form>
           <div className="mt-6 text-center text-sm">
