@@ -1,0 +1,131 @@
+Perfect 👍 — you just need a **refined AI prompt or project context** (not full code) to **generate** your *“Supplier Selection System”* website using any AI website builder or code generator.
+Here’s the **clean, complete project prompt** you can paste into **Framer AI**, **v0.dev**, **10Web**, **Durable**, **Bolt.new**, or **Replit Agent** 👇
+
+---
+
+## 💡 **Prompt: Supplier Selection System (Full Website Context)**
+
+**Title:** Supplier Selection System
+
+**Goal:**
+A web-based platform that helps companies evaluate, compare, and select the best suppliers using **data analytics** and **ranking logic**.
+It should provide an easy interface to manage suppliers, perform weighted scoring analysis, visualize results, and generate reports.
+
+---
+
+### 🌐 **Frontend (User Interface)**
+
+**Technology:**
+HTML, CSS, JavaScript (or React if possible), Bootstrap or TailwindCSS
+
+**Design Style:**
+Clean, professional, minimal — use light colors (white, blue, and grey)
+Use cards, tables, and charts with neat spacing
+
+**Pages to Include:**
+
+1. **Home Page**
+
+   * Title: *Supplier Selection System*
+   * Short description of what the system does
+   * “Login” and “Register” buttons
+
+2. **Login / Register Page**
+
+   * Simple authentication (username, password fields)
+   * Friendly UI with form validation
+
+3. **Dashboard Page**
+
+   * Table showing suppliers with columns: Name, Cost, Quality, Delivery Time, Reliability, Rating
+   * Buttons: “Add Supplier” and “Upload CSV”
+   * Optional: Search and filter bar
+
+4. **Analytics Page**
+
+   * Perform supplier ranking based on criteria (Cost, Quality, Delivery, Reliability)
+   * Formula for total score:
+
+     ```
+     Score = 0.3 * Quality + 0.3 * Reliability + 0.2 * Delivery + 0.2 * (1/Cost)
+     ```
+   * Display results in a bar chart or ranking list
+   * Button: “Export Ranked List as CSV”
+
+5. **Report Page**
+
+   * Show Top 3 suppliers based on score
+   * Button: “Download PDF Report”
+
+---
+
+### ⚙️ **Backend (Server-Side)**
+
+**Technology:**
+Python Flask (REST API) with SQLite
+
+**API Endpoints Required:**
+
+* `/register` – Register new user
+* `/login` – Login authentication
+* `/add_supplier` – Add supplier data manually
+* `/get_suppliers` – Fetch all suppliers for logged-in user
+* `/analyze` – Perform ranking and return sorted list
+* `/report` – Generate and return a downloadable PDF (Top 3 suppliers)
+
+**Database Tables:**
+
+* **users**: id, username, password_hash
+* **suppliers**: id, user_id, name, cost, quality, delivery, reliability, rating
+
+---
+
+### 📊 **Ranking Logic (Weighted Scoring)**
+
+* Normalize values between 0 and 1
+* Lower cost = higher score via inverse (1/cost)
+* Final Score = `(0.3 * Quality) + (0.3 * Reliability) + (0.2 * Delivery) + (0.2 * (1/Cost))`
+* Rank suppliers in descending order of score
+
+---
+
+### 🧩 **Optional Enhancements**
+
+* Upload CSV to import supplier data
+* Export ranked list as CSV or PDF
+* Bar chart visualization using Chart.js
+* Real-time search/filter on dashboard
+* Simple session-based login/logout system
+
+---
+
+### 🎨 **Design Notes**
+
+* Primary color: Blue (#007BFF)
+* Secondary: Grey/White
+* Rounded buttons and soft shadows
+* Keep UI minimal and user-focused
+* Include navigation bar with links: Home, Dashboard, Analytics, Report, Logout
+
+---
+
+### 📦 **Deliverables**
+
+* Fully functional website with frontend and backend connected
+* Example supplier dataset (CSV) for testing
+* Simple README on how to run locally (`python app.py`)
+
+---
+
+### 🧠 **How to Use This Prompt**
+
+Paste this entire prompt into:
+
+* 🧩 **Framer AI** or **v0.dev** → to generate frontend code
+* ⚙️ **Bolt.new**, **Replit**, or **10Web AI** → to generate full-stack Flask project
+* 🧠 **ChatGPT (with code interpreter)** → to auto-generate project files
+
+---
+
+Would you like me to **convert this prompt into a version optimized specifically for Bolt.new** (which builds working Flask web apps directly)?
+It’ll be short and in their preferred format.
